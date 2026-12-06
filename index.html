@@ -116,7 +116,7 @@ function renderTag(d) {
   try {
     if (q.get("a")) renderAlert(await rpc("okayist_alert_page", { p_token: q.get("a") }), q.get("a"));
     else if (q.get("tag")) renderTag(await rpc("okayist_tag_page", { p_code: q.get("tag") }));
-    else app.innerHTML = `<h1>One tap a day, so your people know <em>you're okay</em></h1><p class="muted">The Okayist checks on people who live alone, and keeps a backup plan for their pets. Coming soon to the App Store.</p>`;
+    else app.innerHTML = `<h1>One tap a day, so your people know <em>you're okay</em></h1><p class="muted">The Okayist checks on people who live alone, and keeps a backup plan for their pets. Coming soon to the App Store.</p><p class="small"><a href="sms.html">About text alerts</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>`;
   } catch {
     app.innerHTML = `<h1>Something went <em>wrong</em></h1><p class="muted">Check your connection and reload this page.</p>`;
   }
