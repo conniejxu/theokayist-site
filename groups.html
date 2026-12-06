@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Remove noindex when Groups launches. -->
+<meta name="robots" content="noindex">
+<title>The Okayist for Groups</title>
+<meta name="description" content="Sororities, clubs, dorms and teams: a daily check-in so your members look out for each other. $2 per member a month, billed yearly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root { --ivory:#F7F4EE; --card:#FFFDF9; --line:#E6E0D4; --ink:#141414; --grey:#6F6B63; --sage:#6F8A63; --sage-deep:#4E6B52; --sage-soft:#E3EADF; --clay:#B5563F; --clay-soft:#F3DED6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ivory); color:var(--ink); font:15px/1.55 Montserrat, -apple-system, system-ui, sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:28px 20px 60px; }
+  .brand { font:italic 18px Newsreader, Georgia, serif; color:var(--grey); margin-bottom:22px; display:flex; align-items:center; gap:8px; text-decoration:none; }
+  .brand b { width:26px; height:26px; border-radius:7px; background:#F6F1E8; border:1px solid var(--line); display:inline-grid; place-items:center; font:italic 18px Newsreader, serif; color:var(--ink); }
+  h1 { font:400 38px/1.12 Newsreader, Georgia, serif; margin:0 0 12px; }
+  h2 { font:400 26px/1.2 Newsreader, Georgia, serif; margin:34px 0 10px; }
+  h1 em, h2 em { font-style:italic; }
+  h3 { font-size:15px; font-weight:600; margin:0 0 4px; }
+  p { margin:0 0 10px; }
+  .eyebrow { font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--grey); margin:0 0 6px; }
+  .lead { font-size:16px; color:var(--grey); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin:16px 0; }
+  .ok { background:var(--sage-soft); border-color:transparent; }
+  .btn { display:block; width:100%; text-align:center; padding:15px; border-radius:999px; border:0; font:600 15px Montserrat, sans-serif; text-decoration:none; cursor:pointer; margin-top:10px; }
+  .primary { background:var(--ink); color:var(--ivory); }
+  .secondary { background:var(--card); color:var(--ink); border:1px solid rgba(20,20,20,.35); }
+  .btn[aria-disabled="true"] { opacity:.5; cursor:default; }
+  .steps { counter-reset:s; list-style:none; padding:0; margin:0; }
+  .steps li { counter-increment:s; position:relative; padding-left:40px; margin:14px 0; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--sage-soft); color:var(--sage-deep); font:italic 17px/28px Newsreader, serif; text-align:center; }
+  .board .row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); }
+  .board .row:first-of-type { border-top:0; }
+  .board .name { flex:1; font-weight:600; }
+  .board .when { font-size:12px; color:var(--grey); font-weight:400; display:block; }
+  .pill { font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .pill::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; opacity:.8; }
+  .p-ok { background:var(--sage-soft); color:var(--sage-deep); }
+  .p-late { background:var(--clay-soft); color:var(--clay); }
+  .p-not { background:#EEEAE2; color:var(--grey); }
+  .price { font:400 44px/1 Newsreader, Georgia, serif; margin:4px 0 2px; }
+  .price small { font:500 14px Montserrat, sans-serif; color:var(--grey); }
+  ul.ticks { list-style:none; padding:0; margin:12px 0 0; }
+  ul.ticks li { padding-left:24px; position:relative; margin:7px 0; }
+  ul.ticks li::before { content:"✓"; position:absolute; left:0; color:var(--sage-deep); font-weight:600; }
+  details { border-top:1px solid var(--line); padding:14px 0; }
+  details:last-of-type { border-bottom:1px solid var(--line); }
+  summary { font-weight:600; cursor:pointer; list-style:none; display:flex; justify-content:space-between; gap:12px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; font:400 22px/1 Newsreader, serif; color:var(--grey); }
+  details[open] summary::after { content:"–"; }
+  details p { margin:10px 0 0; color:var(--grey); }
+  .code { font:400 40px/1 Newsreader, Georgia, serif; letter-spacing:.2em; text-align:center; margin:8px 0; }
+  .small { font-size:12px; color:var(--grey); }
+  .muted { color:var(--grey); }
+  a { color:var(--ink); }
+  #join-card { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./"><b>O</b> The Okayist</a>
+
+  <!-- Shown when someone opens a shared join link: groups.html?join=ABC234 -->
+  <div class="card ok" id="join-card">
+    <p class="eyebrow">You're invited</p>
+    <h2 style="margin-top:0">Join your <em>group</em></h2>
+    <p>Get The Okayist, tap <b>Join with a code</b> in the Circle tab, and enter:</p>
+    <div class="code" id="join-code"></div>
+    <a class="btn primary" id="join-open" href="okayist://groups/join">Open in The Okayist</a>
+    <!-- TODO(App Store): replace with the real App Store link once The Okayist is live. -->
+    <a class="btn secondary" href="https://apps.apple.com/app/id0000000000">Get the app</a>
+  </div>
+
+  <p class="eyebrow">The Okayist for Groups</p>
+  <h1>Look out for each other, <em>every&nbsp;day</em></h1>
+  <p class="lead">For sororities, clubs, dorms and teams. Every member taps "I'm okay" once a day. If someone misses it, their own people hear first, and your group's safety leads know too, so nobody goes unnoticed.</p>
+  <a class="btn primary" href="okayist://groups/new">Start a group</a>
+  <!-- TODO(App Store): replace with the real App Store link once The Okayist is live. -->
+  <a class="btn secondary" href="https://apps.apple.com/app/id0000000000">Get The Okayist on the App Store</a>
+  <p class="small" style="text-align:center;margin-top:8px">"Start a group" opens the app. Get it first if you haven't.</p>
+
+  <h2>How it <em>works</em></h2>
+  <ol class="steps">
+    <li><h3>Start a group in the app</h3><p class="muted">Name it, pick what kind it is, and you're its lead. It's free for 14 days.</p></li>
+    <li><h3>Share the join code</h3><p class="muted">Members enter the 6-character code in their own Okayist app. They sign in with their email and never pay anything.</p></li>
+    <li><h3>See today's board</h3><p class="muted">Leads see who's checked in, who hasn't yet, and who's late. Make other officers leads, too.</p></li>
+    <li><h3>Hear when it matters</h3><p class="muted">If a member misses their check-in and their own circle is told, the group's leads get a notification and an email.</p></li>
+  </ol>
+
+  <div class="card board" aria-label="Example board">
+    <p class="eyebrow">Today's board, for leads</p>
+    <div class="row"><span class="name">Priya R.<span class="when">At 7:48 AM</span></span><span class="pill p-ok">Checked in</span></div>
+    <div class="row"><span class="name">Ava B.<span class="when">At 9:05 AM</span></span><span class="pill p-ok">Checked in</span></div>
+    <div class="row"><span class="name">Jordan L.<span class="when">Missed 7:00 AM. Their circle has been told.</span></span><span class="pill p-late">Late</span></div>
+    <div class="row"><span class="name">Sofia A.<span class="when">Due by 10:00 PM</span></span><span class="pill p-not">Not yet</span></div>
+  </div>
+
+  <h2 id="pricing">Simple <em>pricing</em></h2>
+  <div class="card">
+    <p class="eyebrow">Groups</p>
+    <div class="price">$2 <small>per member a month</small></div>
+    <p class="muted">Billed yearly ($24 per member a year). 10 members minimum, no maximum.</p>
+    <ul class="ticks">
+      <li>14-day free trial, no card to start</li>
+      <li>The organizer pays; members never do</li>
+      <li>As many leads as you like</li>
+      <li>Add seats anytime as your group grows</li>
+    </ul>
+  </div>
+
+  <h2 id="billing">Set up <em>billing</em></h2>
+  <div class="card">
+    <p>Start your group in the app first. When you're ready to pay, choose how many seats you need and check out here with your group's join code.</p>
+    <!--
+      TODO(Stripe): replace this placeholder with a Stripe Checkout (or Payment Link) URL for the Groups plan:
+        price: $24.00 per seat per year (recurring yearly), quantity = seats, minimum quantity 10.
+        Pass the group's join code as client_reference_id so a webhook can call
+        public.okayist_set_group_plan(join_code, seats, paid_until) (see backend/okayist-groups.sql).
+      No Stripe objects exist yet. Until then, the button below is disabled.
+    -->
+    <a class="btn primary" id="checkout" href="#billing" aria-disabled="true" data-stripe-checkout-url="">Billing opens soon</a>
+    <p class="small" style="margin-top:10px">Your 14-day trial keeps everything working until then. Prices in US dollars, plus any tax.</p>
+  </div>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>What can the group's leads see?</summary>
+    <p>Only each member's name and their check-in status: checked in, not yet, late, or paused. Leads never see a member's location, phone number, their circle, their pets, or anything else in the app.</p>
+  </details>
+  <details>
+    <summary>Can a member stop sharing?</summary>
+    <p>Yes. Each member has a "Share my check-in with this group" switch, and can leave the group anytime. With sharing off, leads see their name only, and aren't alerted.</p>
+  </details>
+  <details>
+    <summary>Who gets told when someone misses a check-in?</summary>
+    <p>First the member themselves (a reminder, then a text), then the people in their own circle. At the same moment, the group's leads get a notification, and an email if they've added one. The Okayist is not an emergency service. If you think someone is in danger, call 911.</p>
+  </details>
+  <details>
+    <summary>What happens when we go over our seats?</summary>
+    <p>New members can still join. Anyone past your seat count shows as "Over seats" on the board until the organizer adds seats.</p>
+  </details>
+  <details>
+    <summary>What happens after the free trial?</summary>
+    <p>If billing isn't set up after 14 days, the board and lead alerts pause. Members' own check-ins and circles keep working, always.</p>
+  </details>
+  <details>
+    <summary>Do members need to pay or have Okayist Plus?</summary>
+    <p>No. Members use The Okayist free. The group plan only covers the board and the lead alerts.</p>
+  </details>
+
+  <p class="small" style="margin-top:28px">The Okayist is not an emergency service and doesn't contact 911 or the police. If you or someone else is in danger, call 911. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</main>
+<script>
+  // A shared invite link: groups.html?join=ABC234
+  const code = (new URLSearchParams(location.search).get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (code.length === 6) {
+    document.getElementById("join-card").style.display = "block";
+    document.getElementById("join-code").textContent = code;
+    document.getElementById("join-open").href = "okayist://groups/join?code=" + encodeURIComponent(code);
+  }
+  // Billing: turns on once a Stripe Checkout URL is filled in above (see the TODO).
+  const checkout = document.getElementById("checkout");
+  const stripeURL = checkout.dataset.stripeCheckoutUrl;
+  if (stripeURL) {
+    checkout.href = stripeURL;
+    checkout.textContent = "Set up billing";
+    checkout.removeAttribute("aria-disabled");
+  } else {
+    checkout.addEventListener("click", (e) => e.preventDefault());
+  }
+</script>
+</body>
+</html>
