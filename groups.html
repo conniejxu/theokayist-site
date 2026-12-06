@@ -116,13 +116,13 @@
   <h2 id="billing">Set up <em>billing</em></h2>
   <div class="card">
     <p>Start your group in the app first. When you're ready to pay, choose how many seats you need and check out here with your group's join code.</p>
-    <!--
-      TODO(Stripe): replace this placeholder with a Stripe Checkout (or Payment Link) URL for the Groups plan:
-        price: $24.00 per seat per year (recurring yearly), quantity = seats, minimum quantity 10.
-        Pass the group's join code as client_reference_id so a webhook can call
-        public.okayist_set_group_plan(join_code, seats, paid_until) (see backend/okayist-groups.sql).
-      No Stripe objects exist yet. Until then, the button below is disabled.
-    -->
+    <!-- Stripe Payment Link for the Groups plan ($24 per seat a year, 10 seats minimum), on Fur Elise Pets' Stripe.
+         The join code goes along as client_reference_id; the okayist-groups-stripe webhook sets the plan. -->
+    <div id="billing-form" style="display:none; margin:14px 0 6px">
+      <label for="billing-code" class="small" style="display:block; margin-bottom:6px">Your group's join code (from Groups in the app)</label>
+      <input id="billing-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"
+             style="font:inherit; font-size:20px; letter-spacing:.2em; text-transform:uppercase; padding:10px 14px; border:1px solid #d9d2c3; border-radius:12px; width:9.5em; background:#fff">
+    </div>
     <a class="btn primary" id="checkout" href="#billing" aria-disabled="true" data-stripe-checkout-url="">Billing opens soon</a>
     <p class="small" style="margin-top:10px">Your 14-day trial keeps everything working until then. Prices in US dollars, plus any tax.</p>
   </div>
@@ -163,13 +163,25 @@
     document.getElementById("join-code").textContent = code;
     document.getElementById("join-open").href = "okayist://groups/join?code=" + encodeURIComponent(code);
   }
-  // Billing: turns on once a Stripe Checkout URL is filled in above (see the TODO).
+  // Billing: turns on once the Stripe Payment Link is filled in above.
   const checkout = document.getElementById("checkout");
   const stripeURL = checkout.dataset.stripeCheckoutUrl;
+  const codeInput = document.getElementById("billing-code");
+  const prefill = (new URLSearchParams(location.search).get("billing") || code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  codeInput.value = prefill;
+  const cleanBillingCode = () => codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  const refresh = () => {
+    const c = cleanBillingCode();
+    const ready = c.length === 6;
+    checkout.toggleAttribute("aria-disabled", !ready);
+    checkout.textContent = ready ? "Set up billing" : "Enter your join code";
+    checkout.href = ready ? stripeURL + (stripeURL.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(c) : "#billing";
+  };
   if (stripeURL) {
-    checkout.href = stripeURL;
-    checkout.textContent = "Set up billing";
-    checkout.removeAttribute("aria-disabled");
+    document.getElementById("billing-form").style.display = "block";
+    codeInput.addEventListener("input", refresh);
+    checkout.addEventListener("click", (e) => { if (cleanBillingCode().length !== 6) { e.preventDefault(); codeInput.focus(); } });
+    refresh();
   } else {
     checkout.addEventListener("click", (e) => e.preventDefault());
   }
