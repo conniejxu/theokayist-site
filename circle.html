@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Join a check-in circle · The Okayist</title>
+<meta property="og:title" content="Join my check-in circle on The Okayist">
+<meta property="og:description" content="If I ever miss my daily check-in, you'd get a text so someone can check on me. You don't need the app.">
+<meta property="og:image" content="https://theokayist.app/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root { --ivory:#F7F4EE; --card:#FFFDF9; --line:#E6E0D4; --ink:#141414; --grey:#6F6B63; --sage:#6F8A63; --sage-deep:#4E6B52; --sage-soft:#E3EADF; --butter:#F3E4B8; --clay:#B5563F; --clay-soft:#F3DED6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ivory); color:var(--ink); font:15px/1.55 Montserrat, -apple-system, system-ui, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:28px 20px 60px; }
+  p, label, li { text-wrap: pretty; }
+  .brand { font:italic 18px Newsreader, Georgia, serif; color:var(--grey); margin-bottom:22px; display:flex; align-items:center; gap:8px; }
+  .brand b { width:26px; height:26px; border-radius:7px; background:var(--butter); display:inline-grid; place-items:center; font:italic 18px Newsreader, serif; color:var(--ink); }
+  h1 { font:400 34px/1.15 Newsreader, Georgia, serif; margin:0 0 10px; text-wrap: balance; }
+  h1 em { font-style:italic; }
+  .eyebrow { font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--grey); margin:0 0 6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin:16px 0; }
+  .ok { background:var(--sage-soft); border-color:transparent; }
+  .field { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--grey); margin-bottom:6px; }
+  input[type=tel] { width:100%; font:16px Montserrat, sans-serif; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:var(--ivory); color:var(--ink); }
+  input[type=tel]:focus { outline:2px solid var(--sage); outline-offset:1px; }
+  .consent { display:flex; gap:12px; align-items:flex-start; margin-top:16px; font-size:13px; line-height:1.5; cursor:pointer; }
+  .consent input { width:20px; height:20px; margin:1px 0 0; accent-color:var(--sage-deep); flex:none; }
+  .btn { display:block; width:100%; text-align:center; padding:15px; border-radius:999px; border:0; font:600 15px Montserrat, sans-serif; cursor:pointer; margin-top:16px; background:var(--ink); color:var(--ivory); }
+  .btn[disabled] { opacity:.45; cursor:default; }
+  .err { color:var(--clay); font-size:13px; margin:10px 0 0; }
+  .small { font-size:12px; color:var(--grey); }
+  .muted { color:var(--grey); }
+  ul { padding-left:18px; margin:8px 0 0; } li { margin:4px 0; }
+  a { color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><b>O</b> The Okayist</div>
+  <div id="app"><p class="muted">Loading…</p></div>
+  <p class="small" style="margin-top:28px">The Okayist is not an emergency service. If you think someone is in danger, call 911.</p>
+</main>
+<script>
+const SUPABASE = "https://bkrhwgffmqufqlpgsssj.supabase.co";
+const KEY = "sb_publishable_-LWGYK6tH8J8PkJgu-_YEw_-Fl0L4aG";
+const app = document.getElementById("app");
+const token = new URLSearchParams(location.search).get("i") || "";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const links = `<p class="small" style="margin-top:22px"><a href="sms.html">About text alerts</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>`;
+
+function digits(s) { let d = String(s).replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d; }
+function pretty(s) { const d = digits(s); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : s; }
+function validUS(s) { const d = digits(s); return d.length === 10 && !"01".includes(d[0]) && !"01".includes(d[3]); }
+
+async function rpc(name, args) {
+  const res = await fetch(`${SUPABASE}/rest/v1/rpc/${name}`, {
+    method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok && !body.message) throw new Error("request failed");
+  return body;
+}
+
+function closed(d) {
+  const who = esc(d.name || "your friend");
+  const copy = {
+    used: [`This invite was already <em>used</em>`, `If that wasn't you, ask ${who} to send you a new link from The Okayist.`],
+    expired: [`This invite has <em>expired</em>`, `Ask ${who} to send you a new link from The Okayist.`],
+    limit: [`Please try again <em>later</em>`, `There have been too many tries from this connection. Wait an hour, then open the link again.`],
+  }[d.reason] || [`We couldn't find this <em>invite</em>`, `Check that the whole link came through, or ask for a new one.`];
+  app.innerHTML = `<h1>${copy[0]}</h1><p class="muted">${copy[1]}</p>${links}`;
+}
+
+function renderForm(d) {
+  const who = esc(d.name);
+  app.innerHTML = `
+    <p class="eyebrow">Check-in circle</p>
+    <h1>Join ${who}'s check-in <em>circle</em></h1>
+    <p>${who} uses The Okayist, a daily check-in app. They tap "I'm okay" once a day. If they ever miss it, we'll text you so someone can check on them. You don't need the app.</p>
+    <form class="card" id="f" novalidate>
+      <label class="field" for="phone">Your mobile number</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(312) 555-0123" required>
+      <label class="consent"><input id="agree" type="checkbox"><span>${esc(d.consent)}</span></label>
+      <button class="btn" id="go" type="submit" disabled>Join ${who}'s circle</button>
+      <p class="err" id="err" hidden></p>
+    </form>
+    <ul class="small">
+      <li>Texts come from (866) 928-4354, only about ${who}'s missed check-ins.</li>
+      <li>Most days, you won't hear from us at all.</li>
+      <li>We never send marketing texts, and we never sell or share your number.</li>
+    </ul>
+    ${links}`;
+  const f = document.getElementById("f"), phone = document.getElementById("phone"), agree = document.getElementById("agree"),
+        go = document.getElementById("go"), err = document.getElementById("err");
+  const update = () => { go.disabled = !(agree.checked && validUS(phone.value)); };
+  phone.addEventListener("input", update);
+  phone.addEventListener("blur", () => { if (validUS(phone.value)) phone.value = pretty(phone.value); update(); });
+  agree.addEventListener("change", update);
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = "Joining…"; err.hidden = true;
+    try {
+      const r = await rpc("okayist_join_circle", { p_token: token, p_phone: phone.value, p_agree: agree.checked });
+      if (!r.ok) throw new Error(r.message || "That didn't go through.");
+      app.innerHTML = `
+        <div class="card ok"><p class="eyebrow">You're in</p>
+          <h1>Thank you for looking out for <em>${who}</em></h1>
+          <p>We just sent a text to ${esc(pretty(phone.value))} to confirm. If ${who} misses a check-in, that's where we'll reach you.</p></div>
+        <p class="small">Reply STOP to any of our texts to opt out, or HELP for help. If you ever replied STOP to (866) 928-4354 before, text START to that number so our texts can reach you.</p>
+        ${links}`;
+    } catch (x) {
+      err.textContent = x.message === "request failed" ? "That didn't go through. Check your connection and try again." : x.message;
+      err.hidden = false; go.textContent = `Join ${d.name}'s circle`; update();
+    }
+  });
+}
+
+(async () => {
+  if (!token) { closed({}); return; }
+  try {
+    const d = await rpc("okayist_circle_page", { p_token: token });
+    d.ok ? renderForm(d) : closed(d);
+  } catch {
+    app.innerHTML = `<h1>Something went <em>wrong</em></h1><p class="muted">Check your connection and reload this page.</p>`;
+  }
+})();
+</script>
+</body>
+</html>
