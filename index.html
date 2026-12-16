@@ -154,13 +154,22 @@ function renderAlert(d, token) {
        <p class="small">Tapping this tells ${esc(d.name)} and the rest of their circle that someone is on it.</p>`;
   const keys = (d.keyHolders || []).length
     ? `<dt>Has a key</dt><dd>${d.keyHolders.map((k) => `${esc(k.name)}, ${tel(k.phone)}`).join("<br>")}</dd>` : "";
+  // Who covers what at home (okayist_alert_page 'helpers', Dec 16, 2026). Sent only while the alert is open.
+  const andList = (a) => new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(a);
+  const helpers = (d.helpers || []).filter((h) => (h.tasks || []).length);
+  const home = helpers.length
+    ? `<p class="eyebrow" style="margin-top:22px">Around the house</p>
+       <div class="card"><p class="small">${esc(d.name)} noted who can step in for what.</p>
+       <dl>${helpers.map((h) => `<dt>${h.you ? "You" : esc(h.name)}</dt><dd>${esc(andList(h.tasks).replace(/^./, (c) => c.toUpperCase()))}${!h.you && h.phone ? "<br>" + tel(h.phone) : ""}</dd>`).join("")}</dl></div>`
+    : "";
   app.innerHTML = `
     <div class="card alert"><p class="eyebrow">Missed check-in</p>
       <h1>${esc(d.name)} hasn't checked <em>in</em></h1>
-      <p>Their check-in was due at ${esc(d.due)}${d.lastCheckin ? `. Last check-in: ${esc(d.lastCheckin)}` : ""}. We reminded, texted${d.phone ? " and tried to reach" : ""} them first.</p>
+      <p>Their check-in was due at ${esc(d.due)}${d.lastCheckin ? `. Last check-in: ${esc(d.lastCheckin)}` : ""}. ${d.phone ? "We reminded, texted, and tried to reach them first." : "We reminded and texted them first."}</p>
       <dl><dt>Reach ${esc(d.name)}</dt><dd>${tel(d.phone)} ${d.phone ? "· " + sms(d.phone) : ""}</dd>${keys}</dl>
     </div>
     ${handled}
+    ${home}
     ${(d.pets || []).length ? `<p class="eyebrow" style="margin-top:22px">You're the backup for</p>${d.pets.map((p) => petCard(p, true)).join("")}` : ""}
   `;
   const b = document.getElementById("ack");
