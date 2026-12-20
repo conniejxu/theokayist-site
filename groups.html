@@ -29,6 +29,8 @@
   .btn { display:block; width:100%; text-align:center; padding:15px; border-radius:999px; border:0; font:600 15px Montserrat, sans-serif; text-decoration:none; cursor:pointer; margin-top:10px; }
   .primary { background:var(--ink); color:var(--ivory); }
   .secondary { background:var(--card); color:var(--ink); border:1px solid rgba(20,20,20,.35); }
+  main p, .ticks li { text-wrap:pretty; }
+  .btn[hidden] { display:none; }
   .btn[aria-disabled="true"] { opacity:.5; cursor:default; }
   .steps { counter-reset:s; list-style:none; padding:0; margin:0; }
   .steps li { counter-increment:s; position:relative; padding-left:40px; margin:14px 0; }
@@ -72,21 +74,19 @@
     <p>Get The Okayist, tap <b>Join with a code</b> in the Circle tab, and enter:</p>
     <div class="code" id="join-code"></div>
     <a class="btn primary" id="join-open" href="okayist://groups/join">Open in The Okayist</a>
-    <!-- TODO(App Store): replace with the real App Store link once The Okayist is live. -->
-    <a class="btn secondary" href="https://apps.apple.com/app/id0000000000">Get the app</a>
+      <a class="btn secondary" href="https://apps.apple.com/app/id6843539868">Get the app</a>
   </div>
 
   <p class="eyebrow">The Okayist for Groups</p>
   <h1>Look out for each other, <em>every&nbsp;day</em></h1>
-  <p class="lead">For sororities, clubs, dorms, teams, senior centers, and community groups. Every member taps "I'm okay" once a day. If someone misses it, their own people hear first, and your group's safety leads know too, so nobody goes unnoticed.</p>
+  <p class="lead">For sororities, clubs, dorms, teams, senior centers, and community groups. Every member taps "I'm okay" once a day. If someone misses it, their own people hear first, and your group's safety leads know too, so nobody goes&nbsp;unnoticed.</p>
   <a class="btn primary" href="okayist://groups/new">Start a group</a>
-  <!-- TODO(App Store): replace with the real App Store link once The Okayist is live. -->
-  <a class="btn secondary" href="https://apps.apple.com/app/id0000000000">Get The Okayist on the App Store</a>
-  <p class="small" style="text-align:center;margin-top:8px">"Start a group" opens the app. Get it first if you haven't.</p>
+  <a class="btn secondary" href="https://apps.apple.com/app/id6843539868">Get The Okayist on the App Store</a>
+  <p class="small" style="text-align:center;margin-top:8px">"Start a group" opens the app. Get it first if you&nbsp;haven't.</p>
 
   <h2>How it <em>works</em></h2>
   <ol class="steps">
-    <li><h3>Start a group in the app</h3><p class="muted">Name it, pick what kind it is, and you're its lead. It's free for 14 days.</p></li>
+    <li><h3>Start a group in the app</h3><p class="muted">Name it, pick what kind it is, and you're its lead. Paid plans are coming&nbsp;soon.</p></li>
     <li><h3>Share the join code</h3><p class="muted">Members enter the 6-character code in their own Okayist app. They sign in with their email and never pay anything.</p></li>
     <li><h3>See today's board</h3><p class="muted">Leads see who's checked in, who hasn't yet, and who's late. Make other officers leads, too.</p></li>
     <li><h3>Hear when it matters</h3><p class="muted">If a member misses their check-in and their own circle is told, the group's leads get a notification and an email.</p></li>
@@ -96,17 +96,17 @@
     <p class="eyebrow">Today's board, for leads</p>
     <div class="row"><span class="name">Priya R.<span class="when">At 7:48 AM</span></span><span class="pill p-ok">Checked in</span></div>
     <div class="row"><span class="name">Ava B.<span class="when">At 9:05 AM</span></span><span class="pill p-ok">Checked in</span></div>
-    <div class="row"><span class="name">Jordan L.<span class="when">Missed 7:00 AM. Their circle has been told.</span></span><span class="pill p-late">Late</span></div>
+    <div class="row"><span class="name">Jordan L.<span class="when">Missed 7:00 AM. Their circle has been&nbsp;told.</span></span><span class="pill p-late">Late</span></div>
     <div class="row"><span class="name">Sofia A.<span class="when">Due by 10:00 PM</span></span><span class="pill p-not">Not yet</span></div>
   </div>
 
   <h2 id="pricing">Simple <em>pricing</em></h2>
   <div class="card">
-    <p class="eyebrow">Groups</p>
+    <p class="eyebrow">Groups, coming soon</p>
     <div class="price">$2 <small>per member a month</small></div>
-    <p class="muted">Billed yearly ($24 per member a year). 11 members minimum, no maximum.</p>
+    <p class="muted">Billed yearly ($24 per member a year). 11 members minimum, no&nbsp;maximum.</p>
     <ul class="ticks">
-      <li>14-day free trial, no card to start</li>
+      <li>14-day free trial, no card to&nbsp;start</li>
       <li>The organizer pays; members never do</li>
       <li>As many leads as you like</li>
       <li>Add seats anytime as your group grows</li>
@@ -115,7 +115,7 @@
 
   <h2 id="billing">Set up <em>billing</em></h2>
   <div class="card">
-    <p>Start your group in the app first. When you're ready to pay, choose how many seats you need and check out here with your group's join code.</p>
+    <p class="billing-open" hidden>Start your group in the app first. When you're ready to pay, choose how many seats you need and check out here with your group's join code.</p>
     <!-- Stripe Payment Link for the Groups plan ($24 per seat a year, 11 seats minimum), on Fur Elise Pets' Stripe.
          The join code goes along as client_reference_id; the okayist-groups-stripe webhook sets the plan. -->
     <div id="billing-form" style="display:none; margin:14px 0 6px">
@@ -123,8 +123,10 @@
       <input id="billing-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"
              style="font:inherit; font-size:20px; letter-spacing:.2em; text-transform:uppercase; padding:10px 14px; border:1px solid #d9d2c3; border-radius:12px; width:9.5em; background:#fff">
     </div>
-    <a class="btn primary" id="checkout" href="#billing" aria-disabled="true" data-stripe-checkout-url="">Billing opens soon</a>
-    <p class="small" style="margin-top:10px">Your 14-day trial keeps everything working until then. Prices in US dollars, plus any tax.</p>
+    <a class="btn primary" id="checkout" href="#billing" aria-disabled="true" data-stripe-checkout-url="" hidden>Set up billing</a>
+    <p class="billing-soon" style="text-wrap:balance">Groups are coming soon. Email <a href="mailto:hello@theokayist.app?subject=Save%20my%20spot%20for%20Groups">hello@theokayist.app</a> to save your spot.</p>
+    <p class="small billing-soon" style="margin-top:10px; text-wrap:balance">Already started a group in the app? The board and lead alerts are free for 14 days, then they pause. Members' own check-ins and circles keep&nbsp;working.</p>
+    <p class="small billing-open" style="margin-top:10px" hidden>Prices in US dollars, plus any&nbsp;tax.</p>
   </div>
 
   <h2>Questions</h2>
@@ -137,8 +139,8 @@
     <p>Yes. Each member has a "Share my check-in with this group" switch, and can leave the group anytime. With sharing off, leads see their name only, and aren't alerted.</p>
   </details>
   <details>
-    <summary>Who gets told when someone misses a check-in?</summary>
-    <p>First the member themselves (a reminder, then a text), then the people in their own circle. At the same moment, the group's leads get a notification, and an email if they've added one. The Okayist is not an emergency service. If you think someone is in danger, call 911.</p>
+    <summary>Who gets told when someone misses a&nbsp;check-in?</summary>
+    <p>First the member themselves (two reminders), then the people in their own circle. At the same moment, the group's leads get a notification, and an email if they've added one. The Okayist is not an emergency service. If you think someone is in danger, call 911.</p>
   </details>
   <details>
     <summary>What happens when we go over our seats?</summary>
@@ -146,10 +148,10 @@
   </details>
   <details>
     <summary>What happens after the free trial?</summary>
-    <p>If billing isn't set up after 14 days, the board and lead alerts pause. Members' own check-ins and circles keep working, always.</p>
+    <p>After 14 days, the board and lead alerts pause. Paid plans are coming soon. Members' own check-ins and circles keep working, always.</p>
   </details>
   <details>
-    <summary>Do members need to pay or have Okayist Plus?</summary>
+    <summary>Do members need to pay or have Okayist&nbsp;Plus?</summary>
     <p>No. Members use The Okayist free. The group plan only covers the board and the lead alerts.</p>
   </details>
 
@@ -177,6 +179,10 @@
     checkout.textContent = ready ? "Set up billing" : "Enter your join code";
     checkout.href = ready ? stripeURL + (stripeURL.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(c) : "#billing";
   };
+  // No billing link yet: show the "coming soon" line where the button goes. Filling in the link swaps them back.
+  checkout.hidden = !stripeURL;
+  document.querySelectorAll(".billing-soon").forEach((p) => { p.hidden = !!stripeURL; });
+  document.querySelectorAll(".billing-open").forEach((p) => { p.hidden = !stripeURL; });
   if (stripeURL) {
     document.getElementById("billing-form").style.display = "block";
     codeInput.addEventListener("input", refresh);
