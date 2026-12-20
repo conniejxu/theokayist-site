@@ -149,7 +149,7 @@ function renderAlert(d, token) {
     return;
   }
   const handled = d.handledBy
-    ? `<div class="card ok"><p class="eyebrow">${d.youHandled ? "You're on it" : "Someone's on it"}</p><p>${d.youHandled ? "Thank you. We told the rest of the circle you're checking." : esc(d.handledBy.split(" ")[0]) + " is checking on " + esc(d.name) + "."} We'll text you when ${esc(d.name)} checks in.</p></div>`
+    ? `<div class="card ok"><p class="eyebrow">${d.youHandled ? "You're on it" : "Someone's on it"}</p><p>${d.youHandled ? "Thank you. We told the rest of the circle you're checking." : esc(d.handledBy.split(" ")[0]) + " is checking on " + esc(d.name) + "."} We'll let you know when ${esc(d.name)} checks in.</p></div>`
     : `<button class="btn primary" id="ack">I've got it, I'm checking on ${esc(d.name)}</button>
        <p class="small">Tapping this tells ${esc(d.name)} and the rest of their circle that someone is on it.</p>`;
   const keys = (d.keyHolders || []).length
@@ -165,7 +165,7 @@ function renderAlert(d, token) {
   app.innerHTML = `
     <div class="card alert"><p class="eyebrow">Missed check-in</p>
       <h1>${esc(d.name)} hasn't checked <em>in</em></h1>
-      <p>Their check-in was due at ${esc(d.due)}${d.lastCheckin ? `. Last check-in: ${esc(d.lastCheckin)}` : ""}. ${d.phone ? "We reminded, texted, and tried to reach them first." : "We reminded and texted them first."}</p>
+      <p>Their check-in was due at ${esc(d.due)}${d.lastCheckin ? `. Last check-in: ${esc(d.lastCheckin)}` : ""}. ${d.phone ? "We reminded them and tried to call them first." : "We reminded them first."}</p>
       <dl><dt>Reach ${esc(d.name)}</dt><dd>${tel(d.phone)} ${d.phone ? "· " + sms(d.phone) : ""}</dd>${keys}</dl>
     </div>
     ${handled}
