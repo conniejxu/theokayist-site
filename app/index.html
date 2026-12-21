@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Okayist</title>
+<meta name="description" content="Your daily check-in, circle, and pet plans on the web. Same account as the app.">
+<meta name="apple-itunes-app" content="app-id=6843539868">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="appbar" class="appbar" hidden>
+  <img class="icon" src="../icon.png" alt="">
+  <div class="grow">
+    <span class="desk"><strong>The Okayist is quickest on your phone.</strong> Check in from your Lock Screen, a widget, or your Watch, and get reminders that reach you.</span>
+    <span class="phone"><strong>Check in with one tap</strong> from your Lock Screen.</span>
+  </div>
+  <a class="b small phone" href="https://apps.apple.com/app/id6843539868">Get the app</a>
+  <button class="b small desk" id="appbar-qr" type="button">Get the app</button>
+  <button class="x" id="appbar-x" type="button" aria-label="Hide">×</button>
+</div>
+<div id="root"></div>
+<dialog id="dlg"></dialog>
+<script src="../vendor/supabase-2.45.4.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
