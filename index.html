@@ -192,7 +192,7 @@ function renderTag(d) {
        <a class="btn primary" href="tel:${esc(d.backupPhone)}">Call ${esc(d.backupName || "them")}</a><a class="btn secondary" href="sms:${esc(d.backupPhone)}">Text ${esc(d.backupName || "them")}</a></div>`
     : `<div class="card alert"><p>If ${esc(d.pet)} seems lost or alone, please contact local animal control or a vet; they can scan ${esc(d.pet)}'s microchip.</p></div>`;
   app.innerHTML = `<h1>Hi, I'm <em>${esc(d.pet)}</em></h1><p class="muted">I live with ${esc(d.owner)}. Thanks for checking on me.</p>${backup}${petCard(d, false)}
-    <p class="small">Want a backup plan for your own pet? <a href="tag.html">Link a pet tag in The Okayist</a>.</p>`;
+    <p class="small">Want a backup plan for your own pet? <a href="https://apps.apple.com/app/id6843539868">Get The Okayist</a>.</p>`;
 }
 
 (async () => {
