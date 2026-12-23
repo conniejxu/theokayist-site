@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://bkrhwgffmqufqlpgsssj.supabase.co blob:; connect-src 'self' https://bkrhwgffmqufqlpgsssj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://bkrhwgffmqufqlpgsssj.supabase.co blob:; connect-src 'self' https://bkrhwgffmqufqlpgsssj.supabase.co https://us.i.posthog.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="frame.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Okayist</title>
@@ -23,12 +23,13 @@
     <span class="desk"><strong>The Okayist is quickest on your phone.</strong> Check in from your Lock Screen, a widget, or your Watch, and get reminders that reach you.</span>
     <span class="phone"><strong>Check in with one tap</strong> from your Lock Screen.</span>
   </div>
-  <a class="b small phone" href="https://apps.apple.com/app/id6843539868">Get the app</a>
-  <button class="b small desk" id="appbar-qr" type="button">Get the app</button>
+  <a class="b small phone" href="https://apps.apple.com/app/id6843539868" data-track="get_app">Get the app</a>
+  <button class="b small desk" id="appbar-qr" type="button" data-track="get_app">Get the app</button>
   <button class="x" id="appbar-x" type="button" aria-label="Hide">×</button>
 </div>
 <div id="root"></div>
 <dialog id="dlg"></dialog>
+<script src="../usage.js" data-app="okayist"></script>
 <script src="../vendor/supabase-2.45.4.js"></script>
 <script src="app.js"></script>
 </body>
