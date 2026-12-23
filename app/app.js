@@ -65,10 +65,10 @@ const TABS = [['today', 'Today'], ['circle', 'Circle'], ['pets', 'Pets'], ['you'
 function appQR() {
   openDialog(`
     <div class="dhead"><h2>Get The Okayist</h2><button class="close" data-close aria-label="Close">×</button></div>
-    <div class="dbody" style="text-align:center">
-      <img src="qr-app-store.png" alt="QR code for The Okayist on the App Store" width="190" height="190" style="image-rendering:pixelated">
-      <p class="sub" style="margin:14px auto 0">${kept('Point your iPhone camera here. Sign in with the same email, and everything you set up here is already there.')}</p>
-      <p class="meta" style="margin-top:12px">${kept('On your phone you can check in from the Lock Screen, a widget, Siri, or your Apple Watch, and reminders arrive even when this tab is closed.')}</p>
+    <div class="dbody tc">
+      <img class="pixel" src="qr-app-store.png" alt="QR code for The Okayist on the App Store" width="190" height="190">
+      <p class="sub mt14a">${kept('Point your iPhone camera here. Sign in with the same email, and everything you set up here is already there.')}</p>
+      <p class="meta mt12">${kept('On your phone you can check in from the Lock Screen, a widget, Siri, or your Apple Watch, and reminders arrive even when this tab is closed.')}</p>
     </div>
     <div class="dfoot"><a class="b dark" href="${APP_STORE}" target="_blank" rel="noopener">Open the App Store</a></div>`);
 }
@@ -86,23 +86,23 @@ function renderSignIn(mode = 'password', note = '') {
   <div class="signin">
     <a class="brand" href="../"><img src="../icon.png" alt="">The Okayist</a>
     <div class="card">
-      <h2 style="text-align:center">${kept('Sign in to check in')}</h2>
-      <p class="meta" style="text-align:center;margin:-4px 0 16px">${kept('Use the same email as the app. New here? We set up your free account as you sign in.')}</p>
+      <h2 class="tc">${kept('Sign in to check in')}</h2>
+      <p class="meta tc lead-tight">${kept('Use the same email as the app. New here? We set up your free account as you sign in.')}</p>
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="${mode === 'password'}" data-mode="password">Password</button>
-        <button role="tab" aria-selected="${mode !== 'password'}" data-mode="code">Email me a code</button>
+        <button role="tab" aria-selected="${mode !== 'password'}" data-mode="code">Email a code</button>
       </div>
       <form class="form" id="f">
         <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required value="${esc(localStorage.getItem('okayist.web.email') || '')}"></div>
         ${mode === 'password' ? `<div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>` : ''}
         ${mode === 'verify' ? `<div class="field"><label for="code">Code from your email</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required></div>` : ''}
         <p class="err" id="err">${esc(note)}</p>
-        <button class="b dark" type="submit">${mode === 'password' ? 'Sign in' : mode === 'verify' ? 'Sign in' : 'Send my code'}</button>
+        <button class="b dark" type="submit">${mode === 'password' ? 'Sign in' : mode === 'verify' ? 'Sign in' : 'Send a code'}</button>
       </form>
-      ${mode === 'password' ? `<p class="meta" style="text-align:center;margin:14px 0 0">${kept('No password yet, or forgot it?')} <button class="linkish" data-mode="code">Email me a code</button></p>` : ''}
+      ${mode === 'password' ? `<p class="meta tc mt14">${kept('No password yet, or forgot it?')} <button class="linkish" data-mode="code">Email a code</button></p>` : ''}
     </div>
-    <p class="meta" style="text-align:center">${kept('You stay signed in on this browser until you sign out.')}</p>
-    <p class="meta" style="text-align:center"><a href="${APP_STORE}">Get the iPhone app</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></p>
+    <p class="meta tc">${kept('You stay signed in on this browser until you sign out.')}</p>
+    <p class="meta tc"><a href="${APP_STORE}">Get the iPhone app</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></p>
   </div>`;
   root.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); renderSignIn(b.dataset.mode); }));
   $('#f').onsubmit = async (e) => {
@@ -265,13 +265,13 @@ function viewToday(v) {
         <h3>Your streak</h3>
         <p class="streak">${n}</p>
         <p class="meta">${n === 1 ? 'check-in in a row' : 'check-ins in a row'}</p>
-        <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
+        <div class="row mt16 gap10 wrap">
           ${st.kind === 'away' ? '<button class="b small ghost" id="back">I\u2019m back</button>' : '<button class="b small ghost" id="away">Skip a day or go away</button>'}
         </div>
       </div>
     </div>
-    ${S.contacts.length ? '' : `<div class="card butter"><div class="row"><div class="grow"><h3>Add someone to your circle</h3><p class="meta" style="margin:0">${kept('If you miss a check-in, they\u2019re the ones we tell. Free includes one person.')}</p></div><button class="b small dark" data-go="circle">Add someone</button></div></div>`}
-    <div class="card sage"><div class="row"><div class="grow"><h3>Check in without opening anything</h3><p class="meta" style="margin:0">${kept('The app puts the button on your Lock Screen, a Home Screen widget, Siri, and your Apple Watch.')}</p></div><button class="b small" id="get">Get the app</button></div></div>
+    ${S.contacts.length ? '' : `<div class="card butter"><div class="row"><div class="grow"><h3>Add someone to your circle</h3><p class="meta m0">${kept('If you miss a check-in, they\u2019re the ones we tell. Free includes one person.')}</p></div><button class="b small dark" data-go="circle">Add someone</button></div></div>`}
+    <div class="card sage"><div class="row"><div class="grow"><h3>Check in without opening anything</h3><p class="meta m0">${kept('The app puts the button on your Lock Screen, a Home Screen widget, Siri, and your Apple Watch.')}</p></div><button class="b small" id="get">Get the app</button></div></div>
     ${recent ? `<div class="card"><h3>Recent check-ins</h3><div class="list">${recent}</div></div>` : ''}
     ${footer()}`;
   $('#okay').onclick = checkIn;
@@ -347,15 +347,15 @@ function viewCircle(v) {
     <h1>Your circle</h1>
     <p class="sub">${kept('The people we tell if you miss a check-in. Each one opens an invite link and agrees to hear from us first.')}</p>
     <div class="card">
-      ${rows ? `<div class="list">${rows}</div>` : `<p class="meta" style="margin:0 0 4px">${kept('Nobody yet. Add the person you\u2019d want to know first.')}</p>`}
-      <div class="row" style="margin-top:16px">
+      ${rows ? `<div class="list">${rows}</div>` : `<p class="meta mb4">${kept('Nobody yet. Add the person you\u2019d want to know first.')}</p>`}
+      <div class="row mt16">
         <div class="grow meta">${S.contacts.length} of ${lim} ${lim === 1 ? 'contact' : 'contacts'} on ${isPlus() ? 'Plus' : 'Free'}</div>
         <button class="b dark small" id="add">Add someone</button>
       </div>
     </div>
     <div class="card butter">
       <h3>How joining works</h3>
-      <p class="meta" style="margin:0">${kept('We never text anyone out of the blue. Send each person their invite link. They add their own number and say yes, and their status here turns to In your circle.')}</p>
+      <p class="meta m0">${kept('We never text anyone out of the blue. Send each person their invite link. They add their own number and say yes, and their status here turns to In your circle.')}</p>
     </div>
     ${footer()}`;
   $('#add').onclick = () => (S.contacts.length >= lim ? plansDialog('contacts') : contactDialog());
@@ -378,11 +378,11 @@ function contactDialog(c) {
       <div class="field"><label for="ph">Phone</label><input id="ph" type="tel" value="${esc(c.phone)}"><p class="hint">${kept('They confirm their own number when they open the invite link.')}</p></div>
       <div class="field"><label for="e">Email</label><input id="e" type="email" value="${esc(c.email || '')}"></div>
       <label class="check"><input type="checkbox" id="pc" ${c.is_pet_caregiver ? 'checked' : ''}> <span>${kept('Pet caregiver: they get your pet cards if we alert them')}</span></label>
-      <label class="check"><input type="checkbox" id="k" ${c.has_key ? 'checked' : ''}> <span>Has a key to my place</span></label>
+      <label class="check"><input type="checkbox" id="k" ${c.has_key ? 'checked' : ''}> <span>Has a key to your place</span></label>
       <p class="err" id="err"></p>
     </form>
     <div class="dfoot">
-      ${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span style="flex:1"></span>'}
+      ${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span class="f1"></span>'}
       <button class="b dark" id="save" type="button">${isNew ? 'Add' : 'Save'}</button>
     </div>`, (d) => {
     $('#save', d).onclick = async () => {
@@ -411,7 +411,7 @@ async function invite(c) {
   openDialog(`
     <div class="dhead"><h2>Invite ${esc(c.name.split(' ')[0] || 'them')}</h2><button class="close" data-close aria-label="Close">×</button></div>
     <div class="dbody form">
-      <p class="meta" style="margin:0">${kept('Send this link any way you like. They add their own number and agree to hear from us.')}</p>
+      <p class="meta m0">${kept('Send this link any way you like. They add their own number and agree to hear from us.')}</p>
       <div class="field"><textarea id="t" readonly>${esc(text)}</textarea></div>
     </div>
     <div class="dfoot">
@@ -444,13 +444,11 @@ function viewPets(v) {
     <h1>Pets</h1>
     <p class="sub">${kept('A care card for each pet, so whoever steps in knows feeding, medicine, the vet, and how to get in.')}</p>
     <div class="card">
-      ${cards ? `<div class="list">${cards}</div>` : `<p class="meta" style="margin:0">${kept('No pets yet. Free includes one care card.')}</p>`}
-      <div class="row" style="margin-top:16px"><div class="grow meta">${isPlus() ? 'Every pet on Plus' : `${S.pets.length} of 1 pet card on Free`}</div><button class="b dark small" id="add">Add a pet</button></div>
+      ${cards ? `<div class="list">${cards}</div>` : `<p class="meta m0">${kept('No pets yet. Free includes one care card.')}</p>`}
+      <div class="row mt16"><div class="grow meta">${isPlus() ? 'Every pet on Plus' : `${S.pets.length} of 1 pet card on Free`}</div><button class="b dark small" id="add">Add a pet</button></div>
     </div>
-    <div class="card sage"><div class="row"><div class="grow"><h3>Fur Elise tags</h3><p class="meta" style="margin:0">${kept('Link a tag from the app and anyone who scans it reaches your backup person.')}</p></div><button class="b small" id="get">Get the app</button></div></div>
     ${footer()}`;
   $('#add').onclick = () => (S.pets.length >= lim ? plansDialog('pets') : petDialog());
-  $('#get').onclick = appQR;
   v.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => petDialog(S.pets.find((p) => p.id === b.dataset.edit))));
   v.querySelectorAll('[data-print]').forEach((b) => (b.onclick = () => printCard(S.pets.find((p) => p.id === b.dataset.print))));
 }
@@ -461,20 +459,20 @@ function petDialog(p) {
     ? `<textarea id="f_${k}" placeholder="${esc(hint)}">${esc(p[k] || '')}</textarea>` : `<input id="f_${k}" type="${/phone/.test(k) ? 'tel' : 'text'}" placeholder="${esc(hint)}" value="${esc(p[k] || '')}">`}</div>`).join('');
   openDialog(`
     <div class="dhead"><h2>${isNew ? 'Add a pet' : esc(p.name)}</h2><button class="close" data-close aria-label="Close">×</button></div>
-    <form class="dbody form" id="pf" style="max-height:62vh;overflow:auto">
+    <form class="dbody form scroll62" id="pf">
       <div class="field"><label for="f_name">Name</label><input id="f_name" type="text" required value="${esc(p.name)}"></div>
       <div class="field"><label for="f_species">Kind</label><select id="f_species">${['Dog', 'Cat', 'Bird', 'Rabbit', 'Other'].map((s) => `<option ${p.species === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
       <div class="field"><label for="f_breed">Breed</label><input id="f_breed" type="text" value="${esc(p.breed)}"></div>
       <div class="field"><label for="f_photo">Photo</label><input id="f_photo" type="file" accept="image/*"></div>
       ${extra}
-      <label class="check"><input type="checkbox" id="f_tag" ${p.tag_shows_backup_phone ? 'checked' : ''}> <span>${kept('Show my backup person\u2019s phone when someone scans the tag')}</span></label>
+      ${p.tag_code ? `<label class="check"><input type="checkbox" id="f_tag" ${p.tag_shows_backup_phone ? 'checked' : ''}> <span>${kept('Show your backup person\u2019s phone when someone scans the tag')}</span></label>` : ''}
       <p class="err" id="err"></p>
     </form>
-    <div class="dfoot">${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span style="flex:1"></span>'}<button class="b dark" id="save" type="button">${isNew ? 'Add' : 'Save'}</button></div>`, (d) => {
+    <div class="dfoot">${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span class="f1"></span>'}<button class="b dark" id="save" type="button">${isNew ? 'Add' : 'Save'}</button></div>`, (d) => {
     $('#save', d).onclick = async () => {
       const name = $('#f_name', d).value.trim();
       if (!name) { $('#err', d).textContent = 'Add their name.'; return; }
-      const row = { id: p.id, owner: uid(), name, species: $('#f_species', d).value, breed: $('#f_breed', d).value.trim(), photo_url: p.photo_url || null, tag_shows_backup_phone: $('#f_tag', d).checked };
+      const row = { id: p.id, owner: uid(), name, species: $('#f_species', d).value, breed: $('#f_breed', d).value.trim(), photo_url: p.photo_url || null, tag_shows_backup_phone: $('#f_tag', d) ? $('#f_tag', d).checked : p.tag_shows_backup_phone !== false };
       for (const [k] of PET_FIELDS) row[k] = $(`#f_${k}`, d).value.trim();
       const file = $('#f_photo', d).files[0];
       try {
@@ -513,13 +511,16 @@ function toJpeg(file, max) {
   });
 }
 function printCard(p) {
-  const w = window.open('', '_blank');
-  if (!w) { toast('Allow pop-ups to print the care card.'); return; }
+  // Printed from this page (no pop-up), so the Content-Security-Policy needs no inline script or style.
+  let area = document.getElementById('printarea');
+  if (!area) { area = document.createElement('div'); area.id = 'printarea'; document.body.appendChild(area); }
   const rows = PET_FIELDS.filter(([k]) => p[k]).map(([k, label]) => `<h3>${label}</h3><p>${esc(p[k]).replace(/\n/g, '<br>')}</p>`).join('');
-  w.document.write(`<!DOCTYPE html><title>${esc(p.name)} care card</title><style>body{font:14px/1.5 Montserrat,system-ui,sans-serif;max-width:640px;margin:40px auto;color:#1C1A17}h1{font:italic 36px Newsreader,Georgia,serif;margin:0}h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6F6B63;margin:18px 0 2px}p{margin:0}img{width:120px;height:120px;border-radius:16px;object-fit:cover;float:right}</style>
-    ${p.photo_url ? `<img src="${esc(p.photo_url)}">` : ''}<h1>${esc(p.name)}</h1><p>${esc([p.species, p.breed].filter(Boolean).join(' · '))}</p>${rows}
-    <p style="margin-top:30px;color:#6F6B63;font-size:12px">From The Okayist · theokayist.app</p><script>onload=()=>print()<\/script>`);
-  w.document.close();
+  area.innerHTML = `${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="">` : ''}<h1>${esc(p.name)}</h1><p>${esc([p.species, p.breed].filter(Boolean).join(' · '))}</p>${rows}
+    <p class="pfoot">From The Okayist · theokayist.app</p>`;
+  const title = document.title;
+  document.title = `${p.name} care card`;
+  window.addEventListener('afterprint', () => { document.title = title; area.innerHTML = ''; }, { once: true });
+  window.print();
 }
 
 /* ---------- You ---------- */
@@ -546,22 +547,22 @@ function viewYou(v) {
       <form class="form" id="me">
         <div class="field"><label for="dn">Name</label><input id="dn" type="text" value="${esc(p.display_name || '')}"><p class="hint">${kept('Your circle sees this name in our messages.')}</p></div>
         <div class="field"><label for="pn">Your phone</label><input id="pn" type="tel" value="${esc(p.phone || '')}"><p class="hint">${kept('We text this number an hour after a missed check-in. Reply OK to check in.')}</p></div>
-        <label class="check"><input type="checkbox" id="loc" ${p.share_location ? 'checked' : ''}> <span>${kept('Share where I last checked in with my circle if we alert them')}</span></label>
+        <label class="check"><input type="checkbox" id="loc" ${p.share_location ? 'checked' : ''}> <span>${kept('Share where you last checked in with your circle if we alert them')}</span></label>
         <div><button class="b dark" type="submit">Save</button></div>
       </form>
     </div>
     <div class="card ${isPlus() ? 'sage' : 'butter'}">
-      <div class="row"><div class="grow"><h2 style="margin:0">${isPlus() ? 'You have Plus' : 'Free plan'}</h2>
-      <p class="meta" style="margin:4px 0 0">${kept(isPlus() ? 'A phone call before we alert your circle, up to 5 contacts, every pet, and travel mode.' : 'Your daily check-in, one contact, and one pet card, free for good.')}</p></div>
+      <div class="row"><div class="grow"><h2 class="m0">${isPlus() ? 'You have Plus' : 'Free plan'}</h2>
+      <p class="meta mt4">${kept(isPlus() ? 'A phone call before we alert your circle, up to 5 contacts, every pet, and travel mode.' : 'Your daily check-in, one contact, and one pet card, free for good.')}</p></div>
       <button class="b small ${isPlus() ? 'ghost' : 'dark'}" id="plans">${isPlus() ? 'Manage' : 'See Plus'}</button></div>
     </div>
     <div class="card">
       <h2>Account</h2>
-      <p class="meta" style="margin:0 0 14px">Signed in as <strong>${esc(S.session.user.email || '')}</strong></p>
-      <div class="row" style="flex-wrap:wrap;gap:10px">
+      <p class="meta mb14">Signed in as <strong>${esc(S.session.user.email || '')}</strong></p>
+      <div class="row gap10 wrap">
         <button class="b small ghost" id="pw">Set a password</button>
         <button class="b small ghost" id="so">Sign out</button>
-        <button class="b small danger" id="del">Delete my data</button>
+        <button class="b small danger" id="del">Delete your data</button>
       </div>
     </div>
     ${footer()}`;
@@ -606,7 +607,7 @@ function passwordDialog() {
 function confirmDialog(title, body, action, run) {
   openDialog(`
     <div class="dhead"><h2>${esc(title)}</h2><button class="close" data-close aria-label="Close">×</button></div>
-    <div class="dbody"><p class="meta" style="margin:0">${kept(body)}</p><p class="err" id="err"></p></div>
+    <div class="dbody"><p class="meta m0">${kept(body)}</p><p class="err" id="err"></p></div>
     <div class="dfoot"><button class="b ghost" data-close>Cancel</button><button class="b danger" id="go">${esc(action)}</button></div>`, (d) => {
     $('#go', d).onclick = async () => { try { await run(); if (dlg.open) dlg.close(); } catch (x) { $('#err', d).textContent = friendly(x); } };
   });
@@ -642,8 +643,8 @@ function plansDialog(reason) {
   };
   openDialog(`
     <div class="dhead"><h2>${isPlus() ? 'Your plan' : 'Add Plus, or keep the free plan'}</h2><button class="close" data-close aria-label="Close">×</button></div>
-    <div class="dbody" style="max-height:66vh;overflow:auto">
-      ${reason ? `<p class="card butter" style="margin:0 0 14px;padding:12px 14px">${kept(WHY[reason])}</p>` : ''}
+    <div class="dbody scroll66">
+      ${reason ? `<p class="card butter mb14 pad12">${kept(WHY[reason])}</p>` : ''}
       ${isPlus() ? `<p class="meta">${kept('You have Plus. To change or cancel, use the place you subscribed: the App Store on your iPhone, or the link in your receipt email if you subscribed here.')}</p>` : `
       <div class="plans">${['plus_yearly', 'plus_monthly', 'circle_yearly'].map(planBtn).join('')}</div>`}
       <table class="chart"><thead><tr><th></th><th>Free</th><th>Plus</th><th class="hi">Family Circle</th></tr></thead>
@@ -651,12 +652,12 @@ function plansDialog(reason) {
       <p class="meta">${kept('Free always keeps your daily check-in and one contact in your circle. A plan bought here or in the app works in both. Cancel any time.')}</p>
       <p class="err" id="err"></p>
     </div>
-    <div class="dfoot">${isPlus() ? '<button class="b dark" data-close>Done</button>' : '<button class="b ghost" data-close>Keep using it free</button><button class="b dark" id="buy">Start my free trial</button>'}</div>`, (d) => {
+    <div class="dfoot">${isPlus() ? '<button class="b dark" data-close>Done</button>' : '<button class="b ghost" data-close>Keep using it free</button><button class="b dark" id="buy">Start free trial</button>'}</div>`, (d) => {
     const buy = $('#buy', d);
     d.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => {
       pick = b.dataset.plan;
       d.querySelectorAll('[data-plan]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      if (buy) buy.textContent = PRICES[pick].trial ? 'Start my free trial' : `Subscribe for ${PRICES[pick].price} ${PRICES[pick].per}`;
+      if (buy) buy.textContent = PRICES[pick].trial ? 'Start free trial' : `Subscribe for ${PRICES[pick].price} ${PRICES[pick].per}`;
     }));
     if (buy) buy.onclick = () => checkout(pick, d);
   });
@@ -690,9 +691,10 @@ async function refresh() {
 async function start(session) {
   S.session = session;
   if (!session) { renderSignIn(); return; }
-  root.innerHTML = '<p class="meta" style="text-align:center;margin-top:20vh">Loading your check-in\u2026</p>';
+  root.innerHTML = '<p class="meta tc mt20vh">Loading your check-in\u2026</p>';
   try { await load(); } catch (x) {
-    root.innerHTML = `<div class="signin"><div class="card"><h2>We couldn\u2019t load your account</h2><p class="meta">${esc(friendly(x))}</p><button class="b dark" onclick="location.reload()">Try again</button></div></div>`;
+    root.innerHTML = `<div class="signin"><div class="card"><h2>We couldn\u2019t load your account</h2><p class="meta">${esc(friendly(x))}</p><button class="b dark" id="reload">Try again</button></div></div>`;
+    $('#reload').onclick = () => location.reload();
     return;
   }
   const h = location.hash.replace('#', '');
