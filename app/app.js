@@ -18,6 +18,9 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 const S = { session: null, profile: null, contacts: [], pets: [], checkins: [], view: 'today', busy: false };
+// Anonymous usage (../usage.js): screen names, named taps, and flow steps only. Never typed text, names, or emails.
+const U = window.usage || { screen() {}, tap() {}, step() {}, log() {}, setSharing() {}, sharing: false };
+const SCREEN = { today: 'Today', circle: 'Circle', pets: 'Pets', you: 'You' };
 const $ = (sel, el = document) => el.querySelector(sel);
 const root = $('#root');
 const dlg = $('#dlg');
@@ -45,6 +48,7 @@ function toast(msg) {
   setTimeout(() => t.remove(), 3200);
 }
 
+dlg.addEventListener('close', () => { if (S.session && SCREEN[S.view]) U.screen(SCREEN[S.view]); });
 function openDialog(html, wire) {
   dlg.innerHTML = html;
   dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => dlg.close()));
@@ -82,6 +86,8 @@ function wireAppBar() {
 
 /* ---------- Sign in ---------- */
 function renderSignIn(mode = 'password', note = '') {
+  U.screen('Sign in');
+  U.step('signup', mode === 'verify' ? 'code_sent' : 'shown', { method: mode === 'password' ? 'password' : 'code' });
   root.innerHTML = `
   <div class="signin">
     <a class="brand" href="../"><img src="../icon.png" alt="">The Okayist</a>
@@ -89,8 +95,8 @@ function renderSignIn(mode = 'password', note = '') {
       <h2 class="tc">${kept('Sign in to check in')}</h2>
       <p class="meta tc lead-tight">${kept('Use the same email as the app. New here? We set up your free account as you sign in.')}</p>
       <div class="tabs" role="tablist">
-        <button role="tab" aria-selected="${mode === 'password'}" data-mode="password">Password</button>
-        <button role="tab" aria-selected="${mode !== 'password'}" data-mode="code">Email a code</button>
+        <button role="tab" aria-selected="${mode === 'password'}" data-mode="password" data-track="signin_password">Password</button>
+        <button role="tab" aria-selected="${mode !== 'password'}" data-mode="code" data-track="signin_code">Email a code</button>
       </div>
       <form class="form" id="f">
         <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required value="${esc(localStorage.getItem('okayist.web.email') || '')}"></div>
@@ -113,15 +119,19 @@ function renderSignIn(mode = 'password', note = '') {
     const btn = e.submitter; btn.disabled = true;
     try {
       if (mode === 'password') {
+        U.step('signup', 'password_entered');
         const { error } = await sb.auth.signInWithPassword({ email, password: $('#pw').value });
         if (error) throw error;
+        U.step('signup', 'signed_in', { method: 'password' });
       } else if (mode === 'code') {
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
         if (error) throw error;
         return renderSignIn('verify', '');
       } else {
+        U.step('signup', 'code_entered');
         const { error } = await sb.auth.verifyOtp({ email, token: $('#code').value.trim(), type: 'email' });
         if (error) throw error;
+        U.step('signup', 'signed_in', { method: 'code' });
       }
     } catch (x) {
       err.textContent = friendly(x);
@@ -190,10 +200,12 @@ function renderShell() {
   </div>
   <nav class="tabbar">${nav}</nav>`;
   root.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+  U.screen(SCREEN[S.view] || 'Today');
   renderView();
 }
 function go(view) {
   S.view = view;
+  U.screen(SCREEN[view] || 'Today');
   history.replaceState(null, '', `#${view}`);
   root.querySelectorAll('[data-tab]').forEach((b) => { if (b.dataset.tab !== view) b.removeAttribute('aria-current'); else b.setAttribute('aria-current', 'page'); });
   renderView();
@@ -244,7 +256,7 @@ function viewToday(v) {
     <h1>${first ? `${greeting()}, ${esc(first)}` : 'Today'}</h1>
     <p class="sub">${kept('One tap a day, so your people know you\u2019re okay.')}</p>
     <div class="card hero">
-      <button class="okay ${st.kind === 'done' ? 'done' : st.kind === 'late' ? 'late' : ''}" id="okay" ${st.kind === 'away' ? 'disabled' : ''}>
+      <button class="okay ${st.kind === 'done' ? 'done' : st.kind === 'late' ? 'late' : ''}" id="okay" data-track="check_in" ${st.kind === 'away' ? 'disabled' : ''}>
         <span>${st.kind === 'done' ? ICON.check + 'Okay' : 'I\u2019m okay'}</span>
       </button>
       <p class="status">${kept(status[0])}</p>
@@ -266,12 +278,12 @@ function viewToday(v) {
         <p class="streak">${n}</p>
         <p class="meta">${n === 1 ? 'check-in in a row' : 'check-ins in a row'}</p>
         <div class="row mt16 gap10 wrap">
-          ${st.kind === 'away' ? '<button class="b small ghost" id="back">I\u2019m back</button>' : '<button class="b small ghost" id="away">Skip a day or go away</button>'}
+          ${st.kind === 'away' ? '<button class="b small ghost" id="back" data-track="resume_checkins">I\u2019m back</button>' : '<button class="b small ghost" id="away" data-track="pause_checkins">Skip a day or go away</button>'}
         </div>
       </div>
     </div>
-    ${S.contacts.length ? '' : `<div class="card butter"><div class="row"><div class="grow"><h3>Add someone to your circle</h3><p class="meta m0">${kept('If you miss a check-in, they\u2019re the ones we tell. Free includes one person.')}</p></div><button class="b small dark" data-go="circle">Add someone</button></div></div>`}
-    <div class="card sage"><div class="row"><div class="grow"><h3>Check in without opening anything</h3><p class="meta m0">${kept('The app puts the button on your Lock Screen, a Home Screen widget, Siri, and your Apple Watch.')}</p></div><button class="b small" id="get">Get the app</button></div></div>
+    ${S.contacts.length ? '' : `<div class="card butter"><div class="row"><div class="grow"><h3>Add someone to your circle</h3><p class="meta m0">${kept('If you miss a check-in, they\u2019re the ones we tell. Free includes one person.')}</p></div><button class="b small dark" data-go="circle" data-track="add_contact_prompt">Add someone</button></div></div>`}
+    <div class="card sage"><div class="row"><div class="grow"><h3>Check in without opening anything</h3><p class="meta m0">${kept('The app puts the button on your Lock Screen, a Home Screen widget, Siri, and your Apple Watch.')}</p></div><button class="b small" id="get" data-track="get_app">Get the app</button></div></div>
     ${recent ? `<div class="card"><h3>Recent check-ins</h3><div class="list">${recent}</div></div>` : ''}
     ${footer()}`;
   $('#okay').onclick = checkIn;
@@ -292,8 +304,12 @@ async function checkIn() {
       const pos = await new Promise((res) => navigator.geolocation.getCurrentPosition(res, () => res(null), { timeout: 4000, maximumAge: 600000 }));
       if (pos) { params.p_lat = pos.coords.latitude; params.p_lon = pos.coords.longitude; }
     }
+    const firstEver = !S.checkins.length && !S.profile?.last_checkin;
+    const late = todayState().kind === 'late';
     const { error } = await sb.rpc('okayist_check_in', params);
     if (error) throw error;
+    U.step('checkin', late ? 'done_late' : 'done');
+    if (firstEver) U.step('first_value', 'first_checkin');
     const firstWeb = !localStorage.getItem('okayist.web.checkedin');
     localStorage.setItem('okayist.web.checkedin', '1');
     await refresh();
@@ -304,12 +320,13 @@ async function checkIn() {
   }
 }
 function awayDialog() {
+  U.screen('Pause');
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(0, 0, 0, 0);
   const min = new Date(tomorrow); min.setDate(min.getDate() + 1);
   openDialog(`
     <div class="dhead"><h2>Skip or go away</h2><button class="close" data-close aria-label="Close">×</button></div>
     <div class="dbody form">
-      <button class="choice" id="skip"><strong>Skip today\u2019s check-in</strong><span>${kept('Reminders and alerts start again tomorrow.')}</span></button>
+      <button class="choice" id="skip" data-track="skip_today"><strong>Skip today\u2019s check-in</strong><span>${kept('Reminders and alerts start again tomorrow.')}</span></button>
       <div class="field">
         <label for="until">Away until ${isPlus() ? '' : '<span class="tag">Plus</span>'}</label>
         <input type="date" id="until" min="${min.toISOString().slice(0, 10)}" ${isPlus() ? '' : 'disabled'}>
@@ -317,7 +334,7 @@ function awayDialog() {
       </div>
       <p class="err" id="err"></p>
     </div>
-    <div class="dfoot">${isPlus() ? '<button class="b dark" id="save">Go away</button>' : '<button class="b" id="up">See Plus</button>'}</div>`, (d) => {
+    <div class="dfoot">${isPlus() ? '<button class="b dark" id="save" data-track="travel_mode_on">Go away</button>' : '<button class="b" id="up" data-track="travel_mode_locked">See Plus</button>'}</div>`, (d) => {
     $('#skip', d).onclick = async () => { await saveProfile({ paused_until: tomorrow.toISOString() }); dlg.close(); toast('Today\u2019s check-in is skipped.'); await refresh(); };
     const up = $('#up', d); if (up) up.onclick = () => plansDialog('travel');
     const save = $('#save', d); if (save) save.onclick = async () => {
@@ -340,8 +357,8 @@ function viewCircle(v) {
         <div class="meta">${esc([c.phone, c.email].filter(Boolean).join(' · '))}${c.is_pet_caregiver ? ' · Pet caregiver' : ''}${c.has_key ? ' · Has a key' : ''}</div>
       </div>
       ${statusTag(c.status)}
-      <button class="b small ghost" data-invite="${c.id}">Invite link</button>
-      <button class="b small ghost" data-edit="${c.id}">Edit</button>
+      <button class="b small ghost" data-invite="${c.id}" data-track="share_invite_link">Invite link</button>
+      <button class="b small ghost" data-edit="${c.id}" data-track="edit_contact">Edit</button>
     </div>`).join('');
   v.innerHTML = `
     <h1>Your circle</h1>
@@ -350,7 +367,7 @@ function viewCircle(v) {
       ${rows ? `<div class="list">${rows}</div>` : `<p class="meta mb4">${kept('Nobody yet. Add the person you\u2019d want to know first.')}</p>`}
       <div class="row mt16">
         <div class="grow meta">${S.contacts.length} of ${lim} ${lim === 1 ? 'contact' : 'contacts'} on ${isPlus() ? 'Plus' : 'Free'}</div>
-        <button class="b dark small" id="add">Add someone</button>
+        <button class="b dark small" id="add" data-track="add_contact">Add someone</button>
       </div>
     </div>
     <div class="card butter">
@@ -358,7 +375,10 @@ function viewCircle(v) {
       <p class="meta m0">${kept('We never text anyone out of the blue. Send each person their invite link. They add their own number and say yes, and their status here turns to In your circle.')}</p>
     </div>
     ${footer()}`;
-  $('#add').onclick = () => (S.contacts.length >= lim ? plansDialog('contacts') : contactDialog());
+  $('#add').onclick = () => {
+    U.step('add_contact', S.contacts.length >= lim ? 'limit_hit' : 'started');
+    return S.contacts.length >= lim ? plansDialog('contacts') : contactDialog();
+  };
   v.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => contactDialog(S.contacts.find((c) => c.id === b.dataset.edit))));
   v.querySelectorAll('[data-invite]').forEach((b) => (b.onclick = () => invite(S.contacts.find((c) => c.id === b.dataset.invite))));
 }
@@ -369,6 +389,7 @@ function statusTag(s) {
 }
 function contactDialog(c) {
   const isNew = !c;
+  U.screen(isNew ? 'Add to circle' : 'Circle contact');
   c = c || { id: crypto.randomUUID(), name: '', phone: '', email: '', relation: '', is_pet_caregiver: false, has_key: false, position: S.contacts.length };
   openDialog(`
     <div class="dhead"><h2>${isNew ? 'Add someone' : 'Edit'}</h2><button class="close" data-close aria-label="Close">×</button></div>
@@ -383,15 +404,17 @@ function contactDialog(c) {
     </form>
     <div class="dfoot">
       ${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span class="f1"></span>'}
-      <button class="b dark" id="save" type="button">${isNew ? 'Add' : 'Save'}</button>
+      <button class="b dark" id="save" type="button" data-track="${isNew ? 'save_contact' : 'update_contact'}">${isNew ? 'Add' : 'Save'}</button>
     </div>`, (d) => {
     $('#save', d).onclick = async () => {
       const name = $('#n', d).value.trim();
       if (!name) { $('#err', d).textContent = 'Add their name.'; return; }
       const row = { id: c.id, owner: uid(), name, relation: $('#r', d).value.trim(), phone: $('#ph', d).value.trim(), email: $('#e', d).value.trim() || null,
         is_pet_caregiver: $('#pc', d).checked, has_key: $('#k', d).checked, position: c.position ?? S.contacts.length };
+      const wasEmpty = !S.contacts.length;
       const { error } = await sb.from('okayist_contacts').upsert(row);
       if (error) { $('#err', d).textContent = friendly(error); return; }
+      if (isNew) { U.step('add_contact', 'saved'); if (wasEmpty) U.step('first_value', 'first_contact'); }
       dlg.close(); await refresh();
       if (isNew) invite(S.contacts.find((x) => x.id === c.id) || row);
     };
@@ -407,6 +430,7 @@ async function invite(c) {
   const { data, error } = await sb.rpc('okayist_circle_invite', { p_contact: c.id });
   if (error) { toast(friendly(error)); return; }
   const link = `https://theokayist.app/circle?i=${encodeURIComponent(data)}`;
+  U.screen('Invite');
   const text = `I added you to my circle on The Okayist. If I ever miss my daily check-in, you'd hear from them. Can you say yes here? ${link}`;
   openDialog(`
     <div class="dhead"><h2>Invite ${esc(c.name.split(' ')[0] || 'them')}</h2><button class="close" data-close aria-label="Close">×</button></div>
@@ -419,8 +443,8 @@ async function invite(c) {
       ${c.email ? `<a class="b ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Join my circle on The Okayist')}&body=${encodeURIComponent(text)}">Email it</a>` : ''}
       <button class="b dark" id="cp">Copy</button>
     </div>`, (d) => {
-    $('#cp', d).onclick = async () => { await navigator.clipboard.writeText(text); toast('Copied. Paste it in a text or email.'); };
-    const sh = $('#sh', d); if (sh) sh.onclick = () => navigator.share({ text }).catch(() => {});
+    $('#cp', d).onclick = async () => { U.tap('copy_invite'); U.step('add_contact', 'invite_shared'); await navigator.clipboard.writeText(text); toast('Copied. Paste it in a text or email.'); };
+    const sh = $('#sh', d); if (sh) sh.onclick = () => { U.tap('share_invite'); U.step('add_contact', 'invite_shared'); navigator.share({ text }).catch(() => {}); };
   });
 }
 
@@ -437,15 +461,15 @@ function viewPets(v) {
     <div class="item">
       <div class="avatar">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="">` : esc(initials(p.name))}</div>
       <div class="grow"><h3>${esc(p.name || 'No name')}</h3><div class="meta">${esc([p.species, p.breed].filter(Boolean).join(' · '))}</div></div>
-      <button class="b small ghost" data-print="${p.id}">Care card</button>
-      <button class="b small ghost" data-edit="${p.id}">Edit</button>
+      <button class="b small ghost" data-print="${p.id}" data-track="share_care_card">Care card</button>
+      <button class="b small ghost" data-edit="${p.id}" data-track="edit_pet">Edit</button>
     </div>`).join('');
   v.innerHTML = `
     <h1>Pets</h1>
     <p class="sub">${kept('A care card for each pet, so whoever steps in knows feeding, medicine, the vet, and how to get in.')}</p>
     <div class="card">
       ${cards ? `<div class="list">${cards}</div>` : `<p class="meta m0">${kept('No pets yet. Free includes one care card.')}</p>`}
-      <div class="row mt16"><div class="grow meta">${isPlus() ? 'Every pet on Plus' : `${S.pets.length} of 1 pet card on Free`}</div><button class="b dark small" id="add">Add a pet</button></div>
+      <div class="row mt16"><div class="grow meta">${isPlus() ? 'Every pet on Plus' : `${S.pets.length} of 1 pet card on Free`}</div><button class="b dark small" id="add" data-track="add_pet">Add a pet</button></div>
     </div>
     ${footer()}`;
   $('#add').onclick = () => (S.pets.length >= lim ? plansDialog('pets') : petDialog());
@@ -454,6 +478,7 @@ function viewPets(v) {
 }
 function petDialog(p) {
   const isNew = !p;
+  U.screen(isNew ? 'Add pet' : 'Edit pet');
   p = p || { id: crypto.randomUUID(), name: '', species: 'Dog', breed: '', tag_shows_backup_phone: true };
   const extra = PET_FIELDS.map(([k, label, hint]) => `<div class="field"><label for="f_${k}">${label}</label>${/notes|feeding|meds|quirks|walks|home/.test(k)
     ? `<textarea id="f_${k}" placeholder="${esc(hint)}">${esc(p[k] || '')}</textarea>` : `<input id="f_${k}" type="${/phone/.test(k) ? 'tel' : 'text'}" placeholder="${esc(hint)}" value="${esc(p[k] || '')}">`}</div>`).join('');
@@ -468,7 +493,7 @@ function petDialog(p) {
       ${p.tag_code ? `<label class="check"><input type="checkbox" id="f_tag" ${p.tag_shows_backup_phone ? 'checked' : ''}> <span>${kept('Show your backup person\u2019s phone when someone scans the tag')}</span></label>` : ''}
       <p class="err" id="err"></p>
     </form>
-    <div class="dfoot">${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span class="f1"></span>'}<button class="b dark" id="save" type="button">${isNew ? 'Add' : 'Save'}</button></div>`, (d) => {
+    <div class="dfoot">${isNew ? '' : '<button class="b danger" id="del" type="button">Remove</button><span class="f1"></span>'}<button class="b dark" id="save" type="button" data-track="${isNew ? 'save_pet' : 'update_pet'}">${isNew ? 'Add' : 'Save'}</button></div>`, (d) => {
     $('#save', d).onclick = async () => {
       const name = $('#f_name', d).value.trim();
       if (!name) { $('#err', d).textContent = 'Add their name.'; return; }
@@ -554,13 +579,17 @@ function viewYou(v) {
     <div class="card ${isPlus() ? 'sage' : 'butter'}">
       <div class="row"><div class="grow"><h2 class="m0">${isPlus() ? 'You have Plus' : 'Free plan'}</h2>
       <p class="meta mt4">${kept(isPlus() ? 'A phone call before we alert your circle, up to 5 contacts, every pet, and travel mode.' : 'Your daily check-in, one contact, and one pet card, free for good.')}</p></div>
-      <button class="b small ${isPlus() ? 'ghost' : 'dark'}" id="plans">${isPlus() ? 'Manage' : 'See Plus'}</button></div>
+      <button class="b small ${isPlus() ? 'ghost' : 'dark'}" id="plans" data-track="see_plus">${isPlus() ? 'Manage' : 'See Plus'}</button></div>
+    </div>
+    <div class="card">
+      <h2>Privacy</h2>
+      <label class="check"><input type="checkbox" id="usage" ${U.sharing ? 'checked' : ''}> <span>${kept('Share anonymous usage: which screens and buttons get used, never what you type. Helps us make the app better.')}</span></label>
     </div>
     <div class="card">
       <h2>Account</h2>
       <p class="meta mb14">Signed in as <strong>${esc(S.session.user.email || '')}</strong></p>
       <div class="row gap10 wrap">
-        <button class="b small ghost" id="pw">Set a password</button>
+        <button class="b small ghost" id="pw" data-track="set_password">Set a password</button>
         <button class="b small ghost" id="so">Sign out</button>
         <button class="b small danger" id="del">Delete your data</button>
       </div>
@@ -570,6 +599,7 @@ function viewYou(v) {
   v.querySelectorAll('[data-cad]').forEach((b) => (b.onclick = () => { cadence = Number(b.dataset.cad); v.querySelectorAll('[data-cad]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
   $('#sched').onsubmit = async (e) => {
     e.preventDefault();
+    U.tap('save_schedule');
     const wk = $('#wk').value;
     try {
       await saveProfile({ window_minutes: hhmmToMinutes($('#t').value), cadence_days: isPlus() ? cadence : 1, weekend_minutes: isPlus() && wk ? hhmmToMinutes(wk) : null, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
@@ -581,6 +611,7 @@ function viewYou(v) {
     try { await saveProfile({ display_name: $('#dn').value.trim(), phone: $('#pn').value.trim(), share_location: $('#loc').checked }); toast('Saved.'); } catch (x) { toast(friendly(x)); }
   };
   $('#plans').onclick = () => plansDialog();
+  $('#usage').onchange = (e) => U.setSharing(e.target.checked);
   $('#so').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); };
   $('#pw').onclick = passwordDialog;
   $('#del').onclick = () => confirmDialog('Delete your Okayist data?', 'This removes your check-ins, circle, and pets from our server and stops all alerts. It can\u2019t be undone.', 'Delete everything', async () => {
@@ -590,13 +621,14 @@ function viewYou(v) {
   });
 }
 function passwordDialog() {
+  U.screen('Password');
   openDialog(`
     <div class="dhead"><h2>Set a password</h2><button class="close" data-close aria-label="Close">×</button></div>
     <form class="dbody form" id="pf">
       <div class="field"><label for="np">New password</label><input id="np" type="password" autocomplete="new-password" minlength="8" required><p class="hint">${kept('At least 8 characters. Works in the app and here.')}</p></div>
       <p class="err" id="err"></p>
     </form>
-    <div class="dfoot"><button class="b dark" id="save">Save password</button></div>`, (d) => {
+    <div class="dfoot"><button class="b dark" id="save" data-track="save_password">Save password</button></div>`, (d) => {
     $('#save', d).onclick = async () => {
       const { error } = await sb.auth.updateUser({ password: $('#np', d).value });
       if (error) { $('#err', d).textContent = friendly(error); return; }
@@ -633,6 +665,8 @@ const WHY = {
 };
 function plansDialog(reason) {
   let pick = 'plus_yearly';
+  U.screen('Paywall', { reason: reason || 'general' });
+  U.step('paywall', 'shown', { reason: reason || 'general' });
   const cell = (s, hi) => (s === '✓' ? `<span class="yes" aria-label="Included">✓</span>` : s === '–' ? `<span class="no" aria-label="Not included">–</span>` : `<span class="${hi ? 'hi' : ''}">${esc(s)}</span>`);
   const planBtn = (k) => {
     const x = PRICES[k];
@@ -652,10 +686,11 @@ function plansDialog(reason) {
       <p class="meta">${kept('Free always keeps your daily check-in and one contact in your circle. A plan bought here or in the app works in both. Cancel any time.')}</p>
       <p class="err" id="err"></p>
     </div>
-    <div class="dfoot">${isPlus() ? '<button class="b dark" data-close>Done</button>' : '<button class="b ghost" data-close>Keep using it free</button><button class="b dark" id="buy">Start free trial</button>'}</div>`, (d) => {
+    <div class="dfoot">${isPlus() ? '<button class="b dark" data-close>Done</button>' : '<button class="b ghost" data-close data-track="keep_free">Keep using it free</button><button class="b dark" id="buy" data-track="start_plus">Start free trial</button>'}</div>`, (d) => {
     const buy = $('#buy', d);
     d.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => {
       pick = b.dataset.plan;
+      U.step('paywall', 'plan_picked', { plan: pick });
       d.querySelectorAll('[data-plan]').forEach((x) => x.setAttribute('aria-pressed', x === b));
       if (buy) buy.textContent = PRICES[pick].trial ? 'Start free trial' : `Subscribe for ${PRICES[pick].price} ${PRICES[pick].per}`;
     }));
@@ -664,6 +699,7 @@ function plansDialog(reason) {
 }
 async function checkout(price, d) {
   const err = $('#err', d); err.textContent = '';
+  U.step('paywall', 'purchase_started', { plan: price });
   if (price === 'circle_yearly') {
     err.innerHTML = `${kept('Family Circle shares Plus through Apple Family Sharing, so it starts in the app. Everyone in it gets Plus here too.')} <button class="linkish" id="qr">Get the app</button>`;
     $('#qr', d).onclick = appQR;
@@ -675,6 +711,7 @@ async function checkout(price, d) {
       body: { app: 'okayist', price, return_url: `${location.origin}${location.pathname}#you` },
     });
     if (error || !data?.url) throw error || new Error('no url');
+    U.step('paywall', 'checkout_opened', { plan: price });
     location.href = data.url;
   } catch {
     btn.disabled = false;
@@ -699,7 +736,7 @@ async function start(session) {
   }
   const h = location.hash.replace('#', '');
   if (TABS.some(([k]) => k === h)) S.view = h;
-  if (new URLSearchParams(location.search).get('checkout') === 'done') { toast('Thanks. Plus is on for this account, here and in the app.'); history.replaceState(null, '', location.pathname + location.hash); }
+  if (new URLSearchParams(location.search).get('checkout') === 'done') { U.step('paywall', 'purchased', { channel: 'web' }); toast('Thanks. Plus is on for this account, here and in the app.'); history.replaceState(null, '', location.pathname + location.hash); }
   renderShell();
 }
 
