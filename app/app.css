@@ -147,3 +147,23 @@ table.chart .hi { color: var(--sage-deep); }
   .appbar .desk { display: none; }
 }
 @media (min-width: 761px) { .appbar .phone { display: none; } }
+
+/* Small helpers that replace inline style attributes, so the Content-Security-Policy can leave out 'unsafe-inline'.
+   !important keeps them as strong as the inline styles they replaced. */
+.m0{margin:0!important}.tc{text-align:center!important}.mt4{margin:4px 0 0!important}.mt12{margin-top:12px!important}
+.mt14{margin:14px 0 0!important}.mt14a{margin:14px auto 0!important}.mt16{margin-top:16px!important}.mt20vh{margin-top:20vh!important}
+.mb4{margin:0 0 4px!important}.mb14{margin:0 0 14px!important}.pad12{padding:12px 14px!important}.lead-tight{margin:-4px 0 16px!important}
+.f1{flex:1!important}.gap10{gap:10px!important}.wrap{flex-wrap:wrap!important}.pixel{image-rendering:pixelated}
+.scroll62{max-height:62vh;overflow:auto}.scroll66{max-height:66vh;overflow:auto}
+
+/* Pet care card, printed from this page. */
+#printarea{display:none}
+@media print{
+  body>*:not(#printarea){display:none!important}
+  #printarea{display:block;font:14px/1.5 Montserrat,system-ui,sans-serif;max-width:640px;margin:40px auto;color:#1C1A17}
+  #printarea h1{font:italic 36px Newsreader,Georgia,serif;margin:0}
+  #printarea h3{font-size:13px;font-weight:600;color:#6F6B63;margin:18px 0 2px}
+  #printarea p{margin:0}
+  #printarea img{width:120px;height:120px;border-radius:16px;object-fit:cover;float:right}
+  #printarea .pfoot{margin-top:30px;color:#6F6B63;font-size:12px}
+}
