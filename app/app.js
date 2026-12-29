@@ -268,7 +268,7 @@ function viewToday(v) {
         <dl class="ladder">
           <dt>On time</dt><dd>A reminder</dd>
           <dt>30 min</dt><dd>A second reminder</dd>
-          <dt>1 hour</dt><dd>A text to you. Reply OK to check in.</dd>
+          <dt>1 hour</dt><dd>${kept('A text to you. Texts are coming soon.')}</dd>
           <dt>75 min</dt><dd class="${isPlus() ? '' : 'plus'}">A phone call, press 1${isPlus() ? '' : ' (Plus)'}</dd>
           <dt>90 min</dt><dd>${kept(`We tell your circle${S.pets.length ? ', and your pet caregivers get the pet cards' : ''}.`)}</dd>
         </dl>
@@ -571,7 +571,7 @@ function viewYou(v) {
       <h2>About you</h2>
       <form class="form" id="me">
         <div class="field"><label for="dn">Name</label><input id="dn" type="text" value="${esc(p.display_name || '')}"><p class="hint">${kept('Your circle sees this name in our messages.')}</p></div>
-        <div class="field"><label for="pn">Your phone</label><input id="pn" type="tel" value="${esc(p.phone || '')}"><p class="hint">${kept('We text this number an hour after a missed check-in. Reply OK to check in.')}</p></div>
+        <div class="field"><label for="pn">Your phone</label><input id="pn" type="tel" value="${esc(p.phone || '')}"><p class="hint">${kept('Texts are coming soon. Once they start, we text this number an hour after a missed check-in.')}</p></div>
         <label class="check"><input type="checkbox" id="loc" ${p.share_location ? 'checked' : ''}> <span>${kept('Share where you last checked in with your circle if we alert them')}</span></label>
         <div><button class="b dark" type="submit">Save</button></div>
       </form>
