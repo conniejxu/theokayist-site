@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Join a check-in circle · The Okayist</title>
 <meta property="og:title" content="Join my check-in circle on The Okayist">
-<meta property="og:description" content="If I ever miss my daily check-in, you'd hear from The Okayist so someone can check on me. You don't need the app.">
+<meta property="og:description" content="If I ever miss my daily check-in, you'd get a text so someone can check on me. You don't need the app.">
 <meta property="og:image" content="https://theokayist.app/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,8 +82,7 @@ function renderForm(d) {
   app.innerHTML = `
     <p class="eyebrow">Check-in circle</p>
     <h1>Join ${who}'s check-in <em>circle</em></h1>
-    <p>${who} uses The Okayist, a daily check-in app. They tap "I'm okay" once a day. If they ever miss it, we let their circle know so someone can check on them. You don't need the app.</p>
-    <p class="small"><b>Texts are coming soon.</b> Add your number now and we'll text you once they start. Until then, we reach ${who}'s circle by email, so ask ${who} to add your email in The Okayist.</p>
+    <p>${who} uses The Okayist, a daily check-in app. They tap "I'm okay" once a day. If they ever miss it, we'll text you so someone can check on them. You don't need the app.</p>
     <form class="card" id="f" novalidate>
       <label class="field" for="phone">Your mobile number</label>
       <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(312) 555-0123" required>
@@ -92,7 +91,7 @@ function renderForm(d) {
       <p class="err" id="err" hidden></p>
     </form>
     <ul class="small">
-      <li>Texts will come from (866) 928-4354, only about ${who}'s missed check-ins.</li>
+      <li>Texts come from (866) 928-4354, only about ${who}'s missed check-ins.</li>
       <li>Most days, you won't hear from us at all.</li>
       <li>We never send marketing texts, and we never sell or share your number.</li>
     </ul>
@@ -113,8 +112,8 @@ function renderForm(d) {
       app.innerHTML = `
         <div class="card ok"><p class="eyebrow">You're in</p>
           <h1>Thank you for looking out for <em>${who}</em></h1>
-          <p>We saved ${esc(pretty(phone.value))}. Texts are coming soon, so we haven't sent one yet. Until they start, ask ${who} to add your email in The Okayist so we can reach you if they miss a check-in.</p></div>
-        <p class="small">Once texts start, reply STOP to any of our texts to opt out, or HELP for help. If you ever replied STOP to (866) 928-4354 before, text START to that number so our texts can reach you.</p>
+          <p>We just sent a text to ${esc(pretty(phone.value))} to confirm. If ${who} misses a check-in, that's where we'll reach you.</p></div>
+        <p class="small">Reply STOP to any of our texts to opt out, or HELP for help. If you ever replied STOP to (866) 928-4354 before, text START to that number so our texts can reach you.</p>
         ${links}`;
     } catch (x) {
       err.textContent = x.message === "request failed" ? "That didn't go through. Check your connection and try again." : x.message;
